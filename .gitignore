@@ -1,0 +1,13 @@
+# OS / editor noise
+Thumbs.db
+desktop.ini
+.DS_Store
+*.log
+
+# build output
+*.zip
+
+# local edit backups
+*.bak
+*.bak2
+
