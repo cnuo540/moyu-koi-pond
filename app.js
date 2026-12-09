@@ -758,7 +758,7 @@ function closePanel(){if(!panelOpen)return;panelOpen=false;dialog.hidden=true;do
 // Clicking the dimmed water behind the panel closes it (the native dialog's backdrop used to catch this).
 // Some hosts deliver the click with the target of a button our own re-render just destroyed (detached
 // from the panel), which read as "outside". Coordinates, not DOM containment, decide what is outside.
-document.addEventListener('click',e=>{if(!panelOpen)return;if(e.target.closest&&(e.target.closest('[data-panel]')||e.target.closest('#city-osk')||e.target.closest('#city-manual')||e.target.closest('#city-input')))return;const r=dialog.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;closePanel();});
+document.addEventListener('click',e=>{if(!panelOpen)return;if(e.target.closest&&(e.target.closest('[data-panel]')||e.target.closest('#city-osk')||e.target.closest('#city-manual')||e.target.closest('#city-input')||e.target.closest('#city-results')))return;const r=dialog.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;closePanel();});
 function openPanel(type){activePanel=type;previewCanvas=null;previewFish=null;previewTurtle=null;const names={fish:['我的锦鲤','MEET YOUR LITTLE FRIENDS'],turtles:['我的乌龟','SLOW DAYS, HAPPY FRIENDS'],weather:['池塘天气','EVERY WEATHER HAS ITS POETRY'],settings:['池塘设置','MAKE YOURSELF AT HOME']};$('#panel-title').textContent=names[type][0];$('#panel-eyebrow').textContent=names[type][1];
   // Draw the panel before showing it: an engine whose embedded browser cannot do modal dialogs still gets content.
   // A panel render that throws must not take the page down with it (some hosts kill the renderer on an uncaught error).
@@ -1072,10 +1072,14 @@ function applyWeatherData(data,location,at=Date.now()){
   clearTimeout(weatherRetryTimer);weatherRetryTimer=0;
   settings.weather=weatherFromCode(weatherData.weather_code);
   const localTime=new Date(weatherData.time),season=seasonFromMonth(localTime.getMonth(),location.latitude<0);
-  if(Object.prototype.hasOwnProperty.call(SEASONS,season)&&settings.season!==season){settings.season=season;settings.weather=SEASONS[season].weather;}
+  // The season artwork follows the city, but the sky stays whatever the city reports: the winter
+  // default (snow) must not overwrite a cloudy or rainy reading.
+  if(Object.prototype.hasOwnProperty.call(SEASONS,season)&&settings.season!==season)settings.season=season;
   if(settings.weather==='rain'&&Number.isFinite(weatherData.precipitation))settings.rainAmount=clamp(.15+weatherData.precipitation/8,.15,1);
   if(settings.weather==='snow'&&Number.isFinite(weatherData.snowfall))settings.snowAmount=clamp(.2+weatherData.snowfall/1.5,.2,1);
   syncAutoNight();applyWeather();persist();
+  // The chips in an open panel describe the old sky until they are refreshed by hand.
+  if(activePanel==='weather'&&$('#panel-content')?.querySelector('[data-weather]'))updateSeasonOptions();
 }
 // Wallpaper Engine hosts the live page without keyboard focus: the caret shows, but
 // keystrokes never arrive. In that mode the city search gets an on-screen keyboard
