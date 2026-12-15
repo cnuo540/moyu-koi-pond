@@ -137,7 +137,7 @@
     const l = copyLook({}, LOOKS[weather] || LOOKS.sunny);
     if (weather === 'rain') Object.assign(l, { bright: .86 - .16 * rain, sat: .64 - .1 * rain, wave: .72 + .55 * rain, skyK: .09 + .07 * rain, mist: .04 + .12 * rain });
     if (weather === 'snow') Object.assign(l, { bright: .9 + .08 * snow, sat: .62 - .15 * snow, cloudCover: .6 + .4 * snow, skyK: .08 + .09 * snow, caustic: .07 * (1 - snow * .6), wave: .5 - .12 * snow, mist: .02 + .06 * snow });
-    if (night) Object.assign(l, { sunK: l.sunK * .45, bright: l.bright * .70, sat: l.sat * .84, tint: [.78, .90, 1.06], caustic: l.caustic * .25, glint: .55, glintColor: [.7, .82, 1], sky: [.22, .3, .44], skyK: l.skyK * 1.3 + .04, wave: l.wave * 1.1, shadow: l.shadow * .35, cloudShade: l.cloudShade * .5, moon: weather === 'sunny' || weather === 'snow' ? 1 : .35, water: [.2, .3, .36], mist: l.mist * .6 });
+    if (night) Object.assign(l, { sunK: l.sunK * .45, bright: l.bright * .82, sat: l.sat * .88, tint: [.84, .93, 1.04], caustic: l.caustic * .25, glint: .55, glintColor: [.7, .82, 1], sky: [.22, .3, .44], skyK: l.skyK * 1.3 + .04, wave: l.wave * 1.1, shadow: l.shadow * .35, cloudShade: l.cloudShade * .5, moon: weather === 'sunny' || weather === 'snow' ? 1 : .35, water: [.2, .3, .36], mist: l.mist * .6 });
     return l;
   }
   // Age of the moon from a known new moon, so the reflection shows tonight's real phase.
