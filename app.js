@@ -141,6 +141,22 @@ function backgroundMask(season,image){
   return backgroundMasks.get(season);
 }
 const inIdle=job=>window.requestIdleCallback?requestIdleCallback(job,{timeout:1500}):setTimeout(job,120);
+// The recordings are ~3.7 MB of encoded audio. Load them after the pond's first frame is on
+// screen, when they no longer compete with the artwork for startup time.
+function ensurePondAudioData(){
+  if(window.POND_AUDIO)return Promise.resolve();
+  if(!window.__pondAudioPromise){
+    window.__pondAudioPromise=new Promise(resolve=>{
+      const s=document.createElement('script');
+      s.src='assets/audio-data.js';s.async=true;
+      s.onload=()=>resolve();
+      s.onerror=()=>resolve();
+      document.head.appendChild(s);
+    });
+  }
+  return window.__pondAudioPromise;
+}
+window.__pondAudioReady=ensurePondAudioData;
 function warmBackgrounds(){
   if(lightBackdrops||panelMode)return;
   const generation=++backgroundWarmGeneration;
@@ -436,7 +452,7 @@ function frame(now){
   if(rendered!==false){
     document.body.classList.add('pond-frame');
     if(document.body.classList.contains('gl-pending')){document.body.classList.remove('gl-pending');document.body.classList.add('gl');setTimeout(()=>{if(document.body.classList.contains('gl'))document.body.classList.add('gl-settled');},650);}
-    if(!pondFrameReady){pondFrameReady=true;window.PondHost?.pondFrameReady?.();}
+    if(!pondFrameReady){pondFrameReady=true;window.PondHost?.pondFrameReady?.();if(!panelMode)inIdle(()=>ensurePondAudioData());}
   }
   drawLabels();
   // Once a minute the pond saves itself, so who has been swimming beside whom reaches the stored koi.
