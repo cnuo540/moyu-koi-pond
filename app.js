@@ -1332,6 +1332,9 @@ function weatherWake(minGap=0){
 hydrateSky();
 const weatherTimer=setInterval(fetchWeather,15*60*1000);if(settings.autoWeather)fetchWeather();
 addEventListener('online',()=>weatherWake(0));
+// A wake from sleep can leave the bed layer empty (style reset without a script re-run):
+// put the spring bed back the moment the page is visible again.
+addEventListener('visibilitychange',()=>{if(document.hidden)return;const bed=document.querySelector('.pond-bed');if(bed&&!bed.style.backgroundImage&&window.POND_IMAGE){bed.style.backgroundImage=`url("${window.POND_IMAGE}")`;bed.style.opacity='1';}});
 addEventListener('focus',()=>weatherWake(WEATHER_FRESH));
 addEventListener('pageshow',event=>{if(event.persisted)weatherWake(WEATHER_FRESH);});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)weatherWake(WEATHER_FRESH);});
