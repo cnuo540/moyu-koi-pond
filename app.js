@@ -33,7 +33,7 @@ const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]||
 function icons(root=document){root.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));}
 icons();
 let saved=null;try{saved=sanitizeSave(JSON.parse(localStorage.getItem('bichi-pond-v1')??localStorage.getItem('xitan-pond-v1')??localStorage.getItem('bitan-pond-v1')));}catch{}
-const defaults={season:'spring',weather:'sunny',speed:1,turtles:true,turtleCollection:sanitizeTurtles(),crabs:true,butterflies:true,names:false,chat:false,quality:'high',displayMode:'auto',screenMode:'single',screenModeSet:false,autoWeather:false,location:null,night:false,feedMode:true,...PondAudio.NATURE_DEFAULTS,rainAmount:.5,snowAmount:.5,soundOn:false,cardCollapsed:true,cardDefaultV:3};
+const defaults={season:seasonFromMonth(new Date().getMonth()),weather:'sunny',speed:1,turtles:true,turtleCollection:sanitizeTurtles(),crabs:true,butterflies:true,names:false,chat:false,quality:'high',displayMode:'auto',screenMode:'single',screenModeSet:false,autoWeather:false,location:null,night:false,feedMode:true,...PondAudio.NATURE_DEFAULTS,rainAmount:.5,snowAmount:.5,soundOn:false,cardCollapsed:true,cardDefaultV:3};
 const settings={...defaults};
 // Copy valid values from a stored settings object (this page's save, or one written by another window).
 function readSettings(src){for(const key of ['turtles','crabs','butterflies','names','chat','autoWeather','night','feedMode','sfx','water','weatherSound','soundOn'])if(typeof src[key]==='boolean')settings[key]=src[key];
@@ -113,9 +113,10 @@ const simulation=new PondSimulation(fish,innerWidth,innerHeight,Math.random);
 let width=innerWidth,height=innerHeight,dpr=1,feedMode=settings.feedMode,zen=false,paused=!!window.__pondDesiredPaused,activePanel='',last=0,time=0,lastFrame=0,hostFps=60;
 let previewFish=null,previewTurtle=null,previewCanvas=null,previewSprite=null,previewKey='',weatherData=null,toastTimer=0,persistTimer=0,weatherRequest=0,citySearchController=null,compareWith=null;
 let renderer=null,scene=null,bedImage=null,force2D=false,pondFrameReady=false;
+function setBedSharp(url){try{const b=document.querySelector('.pond-bed');if(!b||!url)return;let h=b.querySelector('.pond-bed-hi');if(!h){h=document.createElement('div');h.className='pond-bed-hi';h.setAttribute('aria-hidden','true');b.appendChild(h);}h.style.backgroundImage=`url("${url}")`;b.classList.add('hi');}catch{}}
 // A cold WE boot paints the page before the artwork arrives: put the inlined bed
 // behind the canvas from the very first paint, so the desktop never flashes green.
-try{const bedEl=document.querySelector('.pond-bed');if(bedEl&&window.POND_IMAGE){bedEl.style.setProperty('--bed-hi',`url("${window.POND_IMAGE}")`);bedEl.classList.add('hi');}}catch{}
+setBedSharp(window.POND_IMAGES?.[settings.season]||window.POND_IMAGE);
 const sprites=PondArt.miscSprites(panelMode),spriteCache=new Map(),turtlePreviewSprites=new Map(),PREVIEW_K=4.6;
 let backgroundSeason=null,pendingSeason=null,seasonRequest=0,lotusArtworkReady=false;
 const backgroundCache=new Map();
@@ -492,7 +493,7 @@ async function syncSeason(){
     bedImage=image;backgroundSeason=season;pendingSeason=null;
     // In WE (file://) the inlined bed is already on screen; pointing the CSS layer at the 10 MB
 // file would decode the painting a second time and stretch the static-painting phase.
-$('.pond-bed').style.setProperty('--bed-hi',location.protocol==='file:'&&window.POND_IMAGES?.[season]?`url("${window.POND_IMAGES[season]}")`:`url("${SEASONS[season].image}")`);$('.pond-bed').classList.add('hi');
+setBedSharp(location.protocol==='file:'&&window.POND_IMAGES?.[season]?window.POND_IMAGES[season]:SEASONS[season].image);
     document.body.dataset.season=season;$('#season-label').textContent=SEASONS[season].title;
     if(renderer){
       try{renderer.setBackground(image,backgroundMask(season,image),lightBackdrops);}
@@ -1351,7 +1352,7 @@ const weatherTimer=setInterval(fetchWeather,15*60*1000);if(settings.autoWeather)
 addEventListener('online',()=>weatherWake(0));
 // A wake from sleep can leave the bed layer empty (style reset without a script re-run):
 // put the spring bed back the moment the page is visible again.
-addEventListener('visibilitychange',()=>{if(document.hidden)return;const bed=document.querySelector('.pond-bed');if(bed&&!bed.classList.contains('hi')&&window.POND_IMAGE){bed.style.setProperty('--bed-hi',`url("${window.POND_IMAGE}")`);bed.classList.add('hi');}});
+addEventListener('visibilitychange',()=>{if(document.hidden)return;const bed=document.querySelector('.pond-bed');if(bed&&!bed.classList.contains('hi')&&window.POND_IMAGE)setBedSharp(window.POND_IMAGE);});
 addEventListener('focus',()=>weatherWake(WEATHER_FRESH));
 addEventListener('pageshow',event=>{if(event.persisted)weatherWake(WEATHER_FRESH);});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)weatherWake(WEATHER_FRESH);});

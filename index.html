@@ -25,6 +25,12 @@
     /* file:// pages cannot upload an <img> to WebGL, so they take the inlined 4K PNG beds; http(s) loads the PNGs. */
     if(location.protocol==='file:'&&!/[?&]mode=panel\b/.test(location.search))document.write('<script src="assets/pond-bed.js" defer><\/script>');</script>
   <script src="app.js" defer></script>
+  <script>/* First-paint bed: the season already saved (a manual choice, or the last city sync),
+    falling back to the system month when there is no usable save yet. */
+  (function(){var s=null;try{var raw=localStorage.getItem('bichi-pond-v1')||localStorage.getItem('xitan-pond-v1')||localStorage.getItem('bitan-pond-v1');if(raw){var d=JSON.parse(raw);s=d&&d.settings&&d.settings.season;}}catch(e){}
+  var ok={spring:1,summer:1,autumn:1,winter:1};
+  if(!s||!ok[s]){var m=new Date().getMonth();s=m>=2&&m<=4?'spring':m>=5&&m<=7?'summer':m>=8&&m<=10?'autumn':'winter';}
+  document.documentElement.dataset.season=s;})();</script>
 </head>
 <body>
   <main id="pond" aria-label="锦鲤池塘">
