@@ -115,7 +115,7 @@ let previewFish=null,previewTurtle=null,previewCanvas=null,previewSprite=null,pr
 let renderer=null,scene=null,bedImage=null,force2D=false,pondFrameReady=false;
 // A cold WE boot paints the page before the artwork arrives: put the inlined bed
 // behind the canvas from the very first paint, so the desktop never flashes green.
-try{const bedEl=document.querySelector('.pond-bed');if(bedEl&&window.POND_IMAGE)bedEl.style.backgroundImage=`url("${window.POND_IMAGE}")`;}catch{}
+try{const bedEl=document.querySelector('.pond-bed');if(bedEl&&window.POND_IMAGE){bedEl.style.backgroundImage=`url("${window.POND_IMAGE}")`;bedEl.style.opacity='1';}}catch{}
 const sprites=PondArt.miscSprites(panelMode),spriteCache=new Map(),turtlePreviewSprites=new Map(),PREVIEW_K=4.6;
 let backgroundSeason=null,pendingSeason=null,seasonRequest=0,lotusArtworkReady=false;
 const backgroundCache=new Map();
@@ -475,7 +475,7 @@ async function syncSeason(){
     bedImage=image;backgroundSeason=season;pendingSeason=null;
     // In WE (file://) the inlined bed is already on screen; pointing the CSS layer at the 10 MB
 // file would decode the painting a second time and stretch the static-painting phase.
-$('.pond-bed').style.backgroundImage=location.protocol==='file:'&&window.POND_IMAGES?.[season]?`url("${window.POND_IMAGES[season]}")`:`url("${SEASONS[season].image}")`;
+$('.pond-bed').style.backgroundImage=location.protocol==='file:'&&window.POND_IMAGES?.[season]?`url("${window.POND_IMAGES[season]}")`:`url("${SEASONS[season].image}")`;$('.pond-bed').style.opacity='1';
     document.body.dataset.season=season;$('#season-label').textContent=SEASONS[season].title;
     if(renderer){
       try{renderer.setBackground(image,backgroundMask(season,image),lightBackdrops);}
