@@ -115,7 +115,7 @@ let previewFish=null,previewTurtle=null,previewCanvas=null,previewSprite=null,pr
 let renderer=null,scene=null,bedImage=null,force2D=false,pondFrameReady=false;
 // A cold WE boot paints the page before the artwork arrives: put the inlined bed
 // behind the canvas from the very first paint, so the desktop never flashes green.
-try{const bedEl=document.querySelector('.pond-bed');if(bedEl&&window.POND_IMAGE){bedEl.style.backgroundImage=`url("${window.POND_IMAGE}")`;bedEl.style.opacity='1';}}catch{}
+try{const bedEl=document.querySelector('.pond-bed');if(bedEl&&window.POND_IMAGE){bedEl.style.setProperty('--bed-hi',`url("${window.POND_IMAGE}")`);bedEl.classList.add('hi');}}catch{}
 const sprites=PondArt.miscSprites(panelMode),spriteCache=new Map(),turtlePreviewSprites=new Map(),PREVIEW_K=4.6;
 let backgroundSeason=null,pendingSeason=null,seasonRequest=0,lotusArtworkReady=false;
 const backgroundCache=new Map();
@@ -330,7 +330,7 @@ bindCanvas();
 function recoverRenderer(error){
   console.warn('Pond renderer failed',error);
   const old=renderer,wasGL=old?.kind==='webgl2';
-  renderer=null;old?.dispose?.();document.body.classList.remove('gl');
+  renderer=null;old?.dispose?.();document.body.classList.remove('gl');document.body.classList.remove('gl-settled');
   if(wasGL){document.body.classList.add('gl-pending');force2D=true;createPond();}
 }
 function createPond(){
@@ -434,7 +434,8 @@ function frame(now){
   try{scene.draw(settings);rendered=renderer.render(time,dt,scene.look);}
   catch(error){recoverRenderer(error);return;}
   if(rendered!==false){
-    if(document.body.classList.contains('gl-pending')){document.body.classList.remove('gl-pending');document.body.classList.add('gl');}
+    document.body.classList.add('pond-frame');
+    if(document.body.classList.contains('gl-pending')){document.body.classList.remove('gl-pending');document.body.classList.add('gl');setTimeout(()=>{if(document.body.classList.contains('gl'))document.body.classList.add('gl-settled');},650);}
     if(!pondFrameReady){pondFrameReady=true;window.PondHost?.pondFrameReady?.();}
   }
   drawLabels();
@@ -475,7 +476,7 @@ async function syncSeason(){
     bedImage=image;backgroundSeason=season;pendingSeason=null;
     // In WE (file://) the inlined bed is already on screen; pointing the CSS layer at the 10 MB
 // file would decode the painting a second time and stretch the static-painting phase.
-$('.pond-bed').style.backgroundImage=location.protocol==='file:'&&window.POND_IMAGES?.[season]?`url("${window.POND_IMAGES[season]}")`:`url("${SEASONS[season].image}")`;$('.pond-bed').style.opacity='1';
+$('.pond-bed').style.setProperty('--bed-hi',location.protocol==='file:'&&window.POND_IMAGES?.[season]?`url("${window.POND_IMAGES[season]}")`:`url("${SEASONS[season].image}")`);$('.pond-bed').classList.add('hi');
     document.body.dataset.season=season;$('#season-label').textContent=SEASONS[season].title;
     if(renderer){
       try{renderer.setBackground(image,backgroundMask(season,image),lightBackdrops);}
@@ -1334,7 +1335,7 @@ const weatherTimer=setInterval(fetchWeather,15*60*1000);if(settings.autoWeather)
 addEventListener('online',()=>weatherWake(0));
 // A wake from sleep can leave the bed layer empty (style reset without a script re-run):
 // put the spring bed back the moment the page is visible again.
-addEventListener('visibilitychange',()=>{if(document.hidden)return;const bed=document.querySelector('.pond-bed');if(bed&&!bed.style.backgroundImage&&window.POND_IMAGE){bed.style.backgroundImage=`url("${window.POND_IMAGE}")`;bed.style.opacity='1';}});
+addEventListener('visibilitychange',()=>{if(document.hidden)return;const bed=document.querySelector('.pond-bed');if(bed&&!bed.classList.contains('hi')&&window.POND_IMAGE){bed.style.setProperty('--bed-hi',`url("${window.POND_IMAGE}")`);bed.classList.add('hi');}});
 addEventListener('focus',()=>weatherWake(WEATHER_FRESH));
 addEventListener('pageshow',event=>{if(event.persisted)weatherWake(WEATHER_FRESH);});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)weatherWake(WEATHER_FRESH);});
